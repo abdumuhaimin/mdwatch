@@ -1,0 +1,22 @@
+[Unit]
+Description=mdwatch market data monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mdwatch
+Group=mdwatch
+WorkingDirectory=/opt/mdwatch
+Environment=MDWATCH_CONFIG=/etc/mdwatch/mdwatch.toml
+ExecStart=/opt/mdwatch/venv/bin/python -m mdwatch.monitor
+Restart=on-failure
+RestartSec=3
+# Basic hardening. Look each one up and be ready to explain it.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[project]
+name = "mdwatch"
+version = "0.1.0"
+description = "Market data feed monitor for Linux: multicast feed, stale/spike/gap alerts, systemd, Prometheus metrics"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["mdwatch"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

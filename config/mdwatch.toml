@@ -1,0 +1,37 @@
+# Copy to /etc/mdwatch/mdwatch.toml on the server.
+
+[feed]
+group = "239.1.1.1"     # multicast group
+port = 5007
+interface = "0.0.0.0"   # local interface IP to join on
+
+[alerts]
+feed_down_ratio = 0.8   # >= 80% of symbols stale -> one FEED DOWN alert, not 50
+
+[metrics]
+port = 9105             # Prometheus scrapes http://host:9105/metrics
+
+# Times are UTC. Thresholds are starting points; tune them and explain why in the README.
+[markets.JP]
+stale_seconds = 10
+spike_pct = 5.0
+open_utc = "00:00"
+close_utc = "06:00"
+
+[markets.HK]
+stale_seconds = 10
+spike_pct = 5.0
+open_utc = "01:30"
+close_utc = "08:00"
+
+[markets.SG]
+stale_seconds = 15
+spike_pct = 5.0
+open_utc = "01:00"
+close_utc = "09:00"
+
+[markets.AU]
+stale_seconds = 15
+spike_pct = 5.0
+open_utc = "00:00"
+close_utc = "06:00"

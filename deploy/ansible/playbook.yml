@@ -1,0 +1,26 @@
+# Optional: deploy mdwatch to a fresh Ubuntu VM.
+# Run: ansible-playbook -i "YOUR_VM_IP," -u ubuntu deploy/ansible/playbook.yml
+- hosts: all
+  become: true
+  tasks:
+    - name: Install Python
+      apt:
+        name: [python3, python3-venv]
+        update_cache: true
+
+    - name: Create service user
+      user:
+        name: mdwatch
+        system: true
+        shell: /usr/sbin/nologin
+
+    - name: Copy code
+      synchronize:
+        src: ../../
+        dest: /opt/mdwatch/
+        rsync_opts: ["--exclude=.git", "--exclude=venv"]
+
+    # TODO: create /opt/mdwatch/venv and pip install the project
+    # TODO: copy config/mdwatch.toml to /etc/mdwatch/mdwatch.toml (owner root, mode 0644)
+    # TODO: copy both unit files to /etc/systemd/system/
+    # TODO: systemd daemon_reload, then enable + start both services
