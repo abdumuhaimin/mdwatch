@@ -32,6 +32,13 @@ def check_stale(sym: str, last_seen: float, now: float, stale_seconds: float) ->
     return None
 
 
+def check_feed_silent(last_tick_ts: float, now: float, silent_seconds: float) -> Alert | None:
+    """Return a FEED_DOWN alert when no packet has arrived within the heartbeat threshold."""
+    if last_tick_ts and now - last_tick_ts > silent_seconds:
+        return Alert(kind="FEED_DOWN", sym=None, detail=f"no packets for {now - last_tick_ts:.0f}s")
+    return None
+
+
 def check_spike(sym: str, prev_last: float | None, new_last: float, spike_pct: float) -> Alert | None:
     """Return a SPIKE alert if |new/prev - 1| * 100 > spike_pct. None if no previous price."""
     if not prev_last or prev_last is None:

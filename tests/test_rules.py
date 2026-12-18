@@ -52,6 +52,21 @@ def test_stale_exact_boundary():
     # exactly at the threshold is NOT stale
     assert rules.check_stale("JP001", 100.0, 110.0, 10) is None
 
+
+def test_feed_silent():
+    alert = rules.check_feed_silent(last_tick_ts=100.0, now=106.0, silent_seconds=5.0)
+    assert alert is not None
+    assert alert.kind == "FEED_DOWN"
+    assert alert.sym is None
+
+
+def test_feed_not_silent():
+    assert rules.check_feed_silent(last_tick_ts=100.0, now=105.0, silent_seconds=5.0) is None
+
+
+def test_feed_silent_at_startup():
+    assert rules.check_feed_silent(last_tick_ts=0.0, now=100.0, silent_seconds=5.0) is None
+
 def test_in_session_overnight():
     t = datetime(2027, 1, 5, 23, 0, tzinfo=timezone.utc)
     assert rules.in_session(t, "22:00", "02:00") # session crosses midnight

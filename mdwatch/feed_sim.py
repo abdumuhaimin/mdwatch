@@ -56,6 +56,8 @@ def main() -> None:
     p.add_argument("--cross", default=None, help="symbol whose bid goes above ask")
     p.add_argument("--down-after", type=float, default=None,
                    help="stop the whole feed after N seconds (feed-down drill)")
+    p.add_argument("--loss", type=float, default=0.0,
+                   help="probability of dropping a tick before sending (0.0 to 1.0)")
     args = p.parse_args()
 
     universe = make_universe()
@@ -80,6 +82,10 @@ def main() -> None:
             continue
 
         seq += 1
+        if args.loss > 0.0 and random.random() < args.loss:
+            time.sleep(1 / args.rate)
+            continue
+
         tick = next_tick(sym, universe[sym], seq)
 
         if args.spike == sym and not spike_sent and time.time() - start > 5:

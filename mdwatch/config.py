@@ -24,6 +24,7 @@ class Settings:
     port: int = 5007
     interface: str = "0.0.0.0"
     feed_down_ratio: float = 0.8  # if this share of symbols is stale -> one FEED DOWN alert
+    feed_down_silent_seconds: float = 5.0
     metrics_port: int = 9105
     markets: dict[str, MarketRules] = field(default_factory=dict)
 
@@ -40,6 +41,7 @@ def load(path: Path = DEFAULT_PATH) -> Settings:
         port=feed.get("port", 5007),
         interface=feed.get("interface", "0.0.0.0"),
         feed_down_ratio=raw.get("alerts", {}).get("feed_down_ratio", 0.8),
+        feed_down_silent_seconds=raw.get("alerts", {}).get("feed_down_silent_seconds", 5.0),
         metrics_port=raw.get("metrics", {}).get("port", 9105),
         markets=markets,
     )

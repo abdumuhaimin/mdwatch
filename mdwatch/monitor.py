@@ -66,6 +66,8 @@ def main() -> None:
     sock = join_multicast(s.group, s.port, s.interface)
     log.info("started", extra={"extra_fields": {"group": s.group, "port": s.port}})
 
+    monitor_start = time.time()
+
     last_seen: dict[str, float] = {}
     last_price: dict[str, float] = {}
     market_of: dict[str, str] = {}
@@ -73,6 +75,7 @@ def main() -> None:
     last_stale_check = 0.0
     already_stale: set[str] = set() # created ONCE, it survives across loops
     feed_down_active = False
+    silent_feed_down_active = False
 
     while running:
         try:
@@ -112,6 +115,23 @@ def main() -> None:
 
         if now - last_stale_check >= 1.0:
             last_stale_check = now
+
+            last_packet_age = now - metrics.last_tick_ts if metrics.last_tick_ts else now - monitor_start
+            last_tick_for_check = metrics.last_tick_ts or monitor_start
+            silent_alert = rules.check_feed_silent(last_tick_for_check, now, s.feed_down_silent_seconds)
+            if silent_alert:
+                if not silent_feed_down_active:
+                    alert(silent_alert, metrics)
+                    silent_feed_down_active = True
+                feed_down_active = False
+                metrics.symbols_tracked = len(last_seen)
+                metrics.symbols_stale = 0
+                continue
+
+            if silent_feed_down_active:
+                log.info("feed_recovered")
+                silent_feed_down_active = False
+
             stale: list[rules.Alert] = []
             in_session_count = 0
 

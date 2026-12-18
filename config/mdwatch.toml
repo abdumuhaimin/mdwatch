@@ -7,6 +7,7 @@ interface = "0.0.0.0"   # local interface IP to join on
 
 [alerts]
 feed_down_ratio = 0.8   # >= 80% of symbols stale -> one FEED DOWN alert, not 50
+feed_down_silent_seconds = 5.0
 
 [metrics]
 port = 9105             # Prometheus scrapes http://host:9105/metrics

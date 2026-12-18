@@ -4,8 +4,9 @@ A small market data feed monitor built to run as a proper Linux service.
 
 A simulator publishes price ticks over UDP multicast. The monitor joins the group,
 tracks every symbol, and raises alerts for stale prices (aware of each market's
-trading hours), price spikes, crossed markets and sequence gaps. When most of the
-feed goes stale at once it raises a single FEED_DOWN alert instead of one per symbol.
+trading hours), price spikes, crossed markets and sequence gaps, and a global heartbeat
+raises one FEED_DOWN when the feed goes silent. When most of the feed goes stale at once
+it also raises a single FEED_DOWN alert instead of one per symbol.
 
 Both processes run under systemd, log JSON to the journal, and the monitor exposes
 Prometheus metrics. `docs/runbook.md` covers diagnosing failures on Linux.
@@ -20,11 +21,11 @@ feed_sim ──UDP multicast 239.1.1.1:5007──▶ monitor ──▶ JSON logs
 ```bash
 python3 -m venv venv && . venv/bin/activate
 pip install -e . pytest
-pytest -q                                   # fails until rules.py is done
+pytest -q
 
-python -m mdwatch.feed_sim --rate 20        # terminal 1
-MDWATCH_CONFIG=config/mdwatch.toml python -m mdwatch.monitor   # terminal 2
-curl -s localhost:9105/metrics              # terminal 3
+python -m mdwatch.feed_sim --rate 20 # terminal 1
+MDWATCH_CONFIG=config/mdwatch.toml python -m mdwatch.monitor # terminal 2
+curl -s localhost:9105/metrics # terminal 3
 ```
 
 ## Deploy as services (Ubuntu VM)
@@ -55,6 +56,18 @@ feed is completely silent.
 **Thresholds are session-aware and per market.** A symbol isn't stale if its
 market is closed. Each market has its own trading hours (UTC) and stale
 threshold. Sessions that cross midnight are handled.
+
+**Global heartbeat and FEED_DOWN collapse.** The monitor detects any 5-second
+period with no packets before running per-symbol checks. This catches total
+silence immediately, independent of trading hours or individual stale thresholds.
+The 80% stale-symbol ratio remains active for partial outages such as one market
+losing its feed.
+
+The feed-down rerun found two gaps in the old behavior: out-of-hours silence was
+excluded from per-symbol checks, and per-market thresholds could delay or defeat
+collapse. Forcing all sessions open and stopping the publisher for 12 seconds
+produced 0 STALE alerts and 1 FEED_DOWN alert:
+`{"kind":"FEED_DOWN","sym":null,"detail":"no packets for 5s"}`.
 
 **One FEED_DOWN alert instead of dozens of STALE alerts.** If 80% or more of
 in-session symbols go stale at once, the cause is almost certainly shared (the
